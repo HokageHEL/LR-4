@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Комплексний тест JavaScript</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./js_test_variant15_1.css" />
+</head>
+<body>
+
+<!-- ==================== HEADER ==================== -->
+<header>
+  <div class="header-left">
+    <div class="student-info">Група: <span id="headerGroup">—</span> &nbsp;|&nbsp; Студент: <span id="headerName">—</span></div>
+    <div class="header-title">КОМПЛЕКСНИЙ ТЕСТ: JS, DOM, ОБ'ЄКТИ, ФОРМИ</div>
+  </div>
+  <div class="header-right">
+    <div id="timerBadge" class="timer-badge hidden">⏱ <span id="timerDisplay">00:00</span></div>
+    <div class="js-badge">JS</div>
+  </div>
+</header>
+
+<!-- ==================== MAIN ==================== -->
+<main>
+
+  <!-- ===== SCREEN: WELCOME ===== -->
+  <div id="screenWelcome" class="screen active">
+    <div class="welcome-card">
+      <div class="welcome-title">Інтерактивний тест</div>
+      <div class="welcome-subtitle">// Комплексний тест з JavaScript — Варіант 15/30</div>
+
+      <form id="userForm" novalidate>
+        <div class="form-group">
+          <label for="inputName">Прізвище та ім'я</label>
+          <input type="text" id="inputName" placeholder="Іваненко Іван" autocomplete="off" />
+          <div class="field-error" id="errName">⚠ Введіть прізвище та ім'я (мін. 3 символи)</div>
+        </div>
+        <div class="form-group">
+          <label for="inputGroup">Група</label>
+          <input type="text" id="inputGroup" placeholder="КН-21" autocomplete="off" />
+          <div class="field-error" id="errGroup">⚠ Введіть групу (мін. 2 символи)</div>
+        </div>
+      </form>
+
+      <div style="margin-bottom: 12px;">
+        <label style="display:block; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:1.5px; color:var(--text-muted); margin-bottom: 12px; font-family: var(--mono);">Рівень складності</label>
+        <div class="difficulty-grid">
+          <div class="diff-card" id="diffEasy" onclick="selectDifficulty('easy')">
+            <div class="diff-icon">🟢</div>
+            <div class="diff-name">Початковий</div>
+            <div class="diff-desc">Основи JS</div>
+          </div>
+          <div class="diff-card" id="diffMedium" onclick="selectDifficulty('medium')">
+            <div class="diff-icon">🟡</div>
+            <div class="diff-name">Середній</div>
+            <div class="diff-desc">DOM + функції</div>
+          </div>
+          <div class="diff-card" id="diffHard" onclick="selectDifficulty('hard')">
+            <div class="diff-icon">🔴</div>
+            <div class="diff-name">Складний</div>
+            <div class="diff-desc">ООП + async</div>
+          </div>
+        </div>
+        <div class="field-error show" id="errDiff" style="display:none;">⚠ Оберіть рівень складності</div>
+      </div>
+
+      <div class="flex-between">
+        <div class="text-muted" style="font-family:var(--mono); font-size:12px;">10 питань з банку • 15 хв</div>
+        <button class="btn btn-primary btn-lg" onclick="startQuiz()">Почати тест →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN: QUIZ ===== -->
+  <div id="screenQuiz" class="screen">
+    <div class="quiz-header">
+      <div class="quiz-meta">
+        Питання <strong id="qNum">1</strong> з <strong id="qTotal">10</strong>
+        &nbsp;|&nbsp; Рівень: <strong id="qLevel">—</strong>
+      </div>
+      <div class="flex-gap">
+        <div class="score-badge">⭐ <span id="currentScore">0</span> балів</div>
+      </div>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <div id="questionContainer"></div>
+    <div class="question-nav">
+      <button class="btn btn-secondary" id="btnPrev" onclick="prevQuestion()" disabled>← Назад</button>
+      <button class="btn btn-primary" id="btnNext" onclick="nextQuestion()">Далі →</button>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN: RESULTS ===== -->
+  <div id="screenResults" class="screen">
+    <div class="results-card">
+      <div class="score-ring">
+        <svg width="160" height="160" viewBox="0 0 160 160">
+          <circle cx="80" cy="80" r="66" fill="none" stroke="var(--surface2)" stroke-width="12"/>
+          <circle cx="80" cy="80" r="66" fill="none" stroke="url(#scoreGrad)" stroke-width="12"
+            stroke-linecap="round" id="scoreCircle"
+            stroke-dasharray="414.7" stroke-dashoffset="414.7"/>
+          <defs>
+            <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="var(--accent)"/>
+              <stop offset="100%" stop-color="var(--accent2)"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="score-ring-text">
+          <span class="score-percent" id="resultPercent">0%</span>
+          <span class="score-label">результат</span>
+        </div>
+      </div>
+
+      <div class="results-title" id="resultTitle">Тест завершено!</div>
+      <div class="results-subtitle" id="resultSubtitle">—</div>
+
+      <div class="results-stats">
+        <div class="stat-box">
+          <div class="stat-val text-success" id="statCorrect">0</div>
+          <div class="stat-key">Правильно</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val text-danger" id="statWrong">0</div>
+          <div class="stat-key">Неправильно</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statScore">0</div>
+          <div class="stat-key">Балів</div>
+        </div>
+      </div>
+
+      <div class="flex-gap" style="justify-content:center; gap:16px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="restartQuiz()">↺ Пройти знову</button>
+        <button class="btn btn-secondary" onclick="showHistory()">📋 Історія</button>
+      </div>
+
+      <div class="history-section" id="historySection" style="display:none;">
+        <div class="history-title">// Попередні спроби (localStorage)</div>
+        <div id="historyList"></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ==================== FOOTER ==================== -->
+<footer>
+  Варіант 15/30 — Комплексний тест: JS, DOM, об'єкти, форми &nbsp;|&nbsp; <span id="footerUser">—</span>
+</footer>
+
+<script src="./js_test_variant15_1.questions.js"></script>
+<script src="./js_test_variant15_1.app.js"></script>
+</body>
+</html>
